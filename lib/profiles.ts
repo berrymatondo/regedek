@@ -8,9 +8,9 @@ export type Profile = {
   startPage: string
 }
 
-// Profils de démonstration : personnes fictives.
+// Profils de démonstration. La direction générale porte le nom fourni pour le projet ; les autres personnes sont fictives.
 export const profiles: Profile[] = [
-  { id: 'direction', initials: 'JN', category: 'Direction générale', name: 'Jean-Paul Nkulu', role: 'Directeur général', mission: 'Suivre la performance du réseau et arbitrer les priorités de déploiement.', startPage: 'Tableau de bord' },
+  { id: 'direction', initials: 'FS', category: 'Direction générale', name: 'Fanny Aude Salmon', role: 'Directeur général', mission: 'Suivre la performance du réseau et arbitrer les priorités de déploiement.', startPage: 'Tableau de bord' },
   { id: 'analyste', initials: 'MK', category: 'Analyse financière', name: 'Marie K.', role: 'Analyste financière', mission: 'Simuler la rentabilité des points et comparer les scénarios.', startPage: 'Simulations & études' },
   { id: 'exploitation', initials: 'DM', category: 'Exploitation', name: 'Didier Mbala', role: 'Responsable d’exploitation', mission: 'Piloter les points de collecte, leurs capacités et leur statut.', startPage: 'Points de collecte' },
   { id: 'territoire', initials: 'SL', category: 'Planification territoriale', name: 'Sarah Lukusa', role: 'Chargée de planification', mission: 'Repérer les communes prioritaires et étendre la couverture.', startPage: 'Territoires & zones' },

@@ -1,13 +1,19 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import {
   ArrowRight, BarChart3, BookOpen, Calculator, ChartNoAxesCombined, Check, Download, Eye,
   FileBarChart, Lock, Map, MapPin, Menu, Recycle, Scale, SlidersHorizontal, Sparkles, X,
+  BadgeCheck, Clock3, CreditCard, ExternalLink, GraduationCap, Mail, Network, Phone, ShieldCheck, TriangleAlert, Truck,
   type LucideIcon,
 } from 'lucide-react'
 import { profiles, PROFILE_KEY, START_PAGE_KEY, type Profile } from '@/lib/profiles'
+import { external, REGEDEK_SITE, regedek } from '@/lib/regedek'
+
+const missionIcons: LucideIcon[] = [Scale, BadgeCheck, ShieldCheck, Network, Recycle, GraduationCap]
+const serviceIcons: LucideIcon[] = [TriangleAlert, Truck, CreditCard]
 
 const steps = [
   { title: 'Recenser le terrain', owner: 'Exploitation · Planification', detail: 'Les points de collecte, leurs capacités et les ménages accessibles sont renseignés par commune pour constituer la base de travail.', page: 'Points de collecte' },
@@ -24,14 +30,14 @@ const moduleGroups: { label: string; icon: LucideIcon; count: string; items: str
   { label: 'Ressources', icon: BookOpen, count: '3 espaces', items: ['Rapports', 'Référentiels', 'Documentation'], outcome: 'Données partagées et restituées' },
 ]
 
-const features = ['Simulation en direct', 'Carte interactive', 'Comparaison de scénarios', 'Export CSV', 'USD / CDF', 'Guide intégré']
+const features = ['Simulation en direct', 'Carte interactive', 'Comparaison de scénarios', 'Rapports PDF & CSV', 'USD / CDF au taux BCC', 'Guide intégré']
 
 const commitments: { title: string; text: string; icon: LucideIcon }[] = [
   { title: 'Hypothèses explicites', text: 'Chaque résultat affiche les paramètres qui le produisent : adhésion, forfait, recouvrement, charges.', icon: SlidersHorizontal },
   { title: 'Calculs transparents', text: 'Les formules de rentabilité sont documentées et identiques pour tous les points.', icon: Scale },
   { title: 'Données locales', text: 'En démonstration, rien n’est envoyé à un serveur : tout reste dans votre navigateur.', icon: Lock },
   { title: 'Lecture territoriale', text: 'Les points et zones prioritaires sont visibles sur une carte de Kinshasa.', icon: Map },
-  { title: 'Exports ouverts', text: 'Tableaux et indicateurs s’exportent en CSV pour vos propres analyses.', icon: Download },
+  { title: 'Rapports partageables', text: 'Rapports PDF illustrés aux couleurs de la REGEDEK et exports CSV pour vos propres analyses.', icon: Download },
   { title: 'Lisible par tous', text: 'Chaque profil dispose d’un point d’entrée adapté à sa mission.', icon: Eye },
 ]
 
@@ -50,10 +56,11 @@ export default function LandingPage() {
   return <div className="lp">
     <header className="lp-header">
       <div className="lp-container lp-header-inner">
-        <a href="#top" className="lp-brand"><span className="brand-mark lp-brand-mark"><Recycle size={22} strokeWidth={2.4} /></span><span><strong>REGEDEK</strong><small>SmartWaste · Kinshasa</small></span></a>
+        <a href="#top" className="lp-brand" aria-label="REGEDEK — Régie de Gestion des Déchets de Kinshasa, retour en haut"><Image src="/regedek-logo.png" alt="REGEDEK — Régie de Gestion des Déchets de Kinshasa" width={640} height={274} priority className="lp-logo" /><span className="lp-brand-app">SmartWaste</span></a>
         <nav className={`lp-nav ${menuOpen ? 'lp-nav-open' : ''}`} aria-label="Navigation de la page d’accueil">
-          {[['#fonctionnement', 'Fonctionnement'], ['#profils', 'Profils'], ['#modules', 'Modules'], ['#engagements', 'Engagements']].map(([href, label]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
+          {[['#regedek', 'La REGEDEK'], ['#fonctionnement', 'Fonctionnement'], ['#profils', 'Profils'], ['#modules', 'Modules']].map(([href, label]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
           <button className="lp-nav-link" onClick={() => enter(analyst, 'Documentation')}>Documentation</button>
+          <a href={REGEDEK_SITE} {...external} className="lp-nav-external">Site officiel <ExternalLink size={13} /></a>
         </nav>
         <a href="#profils" className="primary-button lp-header-cta">Accéder <ArrowRight size={14} /></a>
         <button className="icon-button lp-menu-toggle" aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
@@ -64,7 +71,7 @@ export default function LandingPage() {
       <section className="lp-hero">
         <div className="lp-container lp-hero-inner">
           <div className="lp-hero-copy">
-            <p className="lp-eyebrow"><span className="eyebrow-dot" /> Plateforme d’aide à la décision · Déchets urbains</p>
+            <p className="lp-eyebrow"><span className="eyebrow-dot" /> Régie de Gestion des Déchets de Kinshasa · Aide à la décision</p>
             <h1>La gestion des déchets de Kinshasa,<br /><span>pilotée par les données.</span></h1>
             <p className="lp-lead">Simulez la rentabilité des points de collecte, planifiez le déploiement par commune et suivez la valorisation des filières, dans un seul outil partagé par tous les acteurs.</p>
             <div className="lp-hero-actions"><a href="#profils" className="primary-button lp-button-lg">Choisir mon profil <ArrowRight size={15} /></a><a href="#fonctionnement" className="secondary-button lp-button-lg">Voir comment ça marche</a></div>
@@ -91,6 +98,27 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section id="regedek" className="lp-section lp-regedek">
+        <div className="lp-container">
+          <div className="lp-regedek-head">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow"><span className="eyebrow-dot" /> La REGEDEK</p>
+              <h2>{regedek.tagline}</h2>
+              <p>{regedek.role} {regedek.shared}</p>
+              <a href={`${REGEDEK_SITE}/a-propos`} {...external} className="lp-text-link">En savoir plus sur regedek.cd <ExternalLink size={14} /></a>
+            </div>
+            <dl className="lp-regedek-figures">{regedek.figures.map((f) => <div key={f.label}><dt>{f.value}</dt><dd>{f.label}</dd></div>)}</dl>
+          </div>
+          <div className="lp-missions">
+            {regedek.missions.map((m, i) => { const Icon = missionIcons[i]; return <a key={m.title} href={m.href} {...external} className="lp-mission"><span className="panel-icon"><Icon size={17} /></span><h3>{m.title}</h3><p>{m.text}</p><span className="lp-mission-more">regedek.cd <ExternalLink size={12} /></span></a> })}
+          </div>
+          <div className="lp-citizen">
+            <div className="lp-citizen-intro"><strong>Services aux citoyens</strong><span>Sur le portail officiel de la REGEDEK</span></div>
+            {regedek.services.map((sv, i) => { const Icon = serviceIcons[i]; return <a key={sv.label} href={sv.href} {...external} className="lp-citizen-card"><Icon size={18} /><span><strong>{sv.label}</strong><small>{sv.text}</small></span><ExternalLink size={14} className="lp-citizen-arrow" /></a> })}
+          </div>
+        </div>
+      </section>
+
       <section id="fonctionnement" className="lp-section">
         <div className="lp-container">
           <div className="lp-section-head"><p className="lp-eyebrow"><span className="eyebrow-dot" /> Fonctionnement</p><h2>De la donnée terrain à la décision</h2><p>Cinq étapes, des responsabilités claires, et des résultats recalculés à chaque changement d’hypothèse.</p></div>
@@ -113,7 +141,7 @@ export default function LandingPage() {
       <section id="profils" className="lp-section lp-section-alt">
         <div className="lp-container">
           <div className="lp-section-head"><p className="lp-eyebrow"><span className="eyebrow-dot" /> Profils</p><h2>Entrez avec un profil</h2><p>Chaque acteur arrive directement sur l’espace qui correspond à sa mission. Vous pouvez changer de profil à tout moment depuis la barre supérieure de la plateforme.</p></div>
-          <p className="lp-note"><Sparkles size={14} /> Profils et données entièrement fictifs, conservés uniquement dans votre navigateur.</p>
+          <p className="lp-note"><Sparkles size={14} /> Données fictives, conservées uniquement dans votre navigateur. Hormis la direction générale, les personnes des profils sont fictives.</p>
           <div className="lp-profiles">
             {profiles.map((p) => <button key={p.id} className="lp-profile" onClick={() => enter(p)}>
               <span className="lp-profile-head"><span className="lp-avatar">{p.initials}</span><span className="lp-profile-cat">{p.category}</span></span>
@@ -161,11 +189,40 @@ export default function LandingPage() {
     </main>
 
     <footer className="lp-footer">
-      <div className="lp-container lp-footer-inner">
-        <div className="lp-brand"><span className="brand-mark lp-brand-mark"><Recycle size={20} strokeWidth={2.4} /></span><span><strong>REGEDEK</strong><small>SmartWaste · Kinshasa</small></span></div>
-        <p>Prototype de démonstration. Les données, profils et résultats affichés sont fictifs et doivent être validés avec les équipes REGEDEK avant tout usage opérationnel.</p>
-        <div className="lp-footer-links"><a href="#profils">Profils</a><a href="#modules">Modules</a><button onClick={() => enter(analyst, 'Documentation')}><FileBarChart size={13} /> Documentation</button></div>
-        <span className="lp-copy">© 2026 REGEDEK · SmartWaste</span>
+      <div className="lp-container">
+        <div className="lp-footer-grid">
+          <div className="lp-footer-brand">
+            <Image src="/regedek-logo.png" alt="REGEDEK — Régie de Gestion des Déchets de Kinshasa" width={640} height={274} className="lp-footer-logo" />
+            <p>{regedek.status}. Autorité provinciale chargée de la gestion, de la régulation et de la coordination de la filière déchets sur le territoire de Kinshasa.</p>
+            <div className="lp-social">{regedek.social.map((so) => <a key={so.label} href={so.href} {...external}>{so.label}</a>)}</div>
+          </div>
+          <div>
+            <h3>Contact</h3>
+            <ul className="lp-contact">
+              <li><MapPin size={14} /><span>{regedek.contact.address}</span></li>
+              <li><Phone size={14} /><a href={regedek.contact.whatsapp} {...external}>{regedek.contact.phone} (téléphone / WhatsApp)</a></li>
+              <li><Mail size={14} /><a href={`mailto:${regedek.contact.email}`}>{regedek.contact.email}</a></li>
+              <li><Clock3 size={14} /><span>{regedek.contact.hours.join(' · ')}</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Site officiel</h3>
+            <ul className="lp-footer-list">{regedek.links.map((l) => <li key={l.href + l.label}><a href={l.href} {...external}>{l.label} <ExternalLink size={11} /></a></li>)}</ul>
+          </div>
+          <div>
+            <h3>Cette plateforme</h3>
+            <ul className="lp-footer-list">
+              <li><a href="#profils">Choisir un profil</a></li>
+              <li><a href="#modules">Modules</a></li>
+              <li><button onClick={() => enter(analyst, 'Documentation')}><FileBarChart size={13} /> Documentation</button></li>
+              <li><a href={REGEDEK_SITE} {...external} className="lp-footer-site">www.regedek.cd <ExternalLink size={11} /></a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="lp-footer-bottom">
+          <span>© 2026 REGEDEK — {regedek.fullName}</span>
+          <span>SmartWaste est un prototype de démonstration : les données, profils et résultats affichés sont fictifs et doivent être validés avec les équipes REGEDEK.</span>
+        </div>
       </div>
     </footer>
   </div>

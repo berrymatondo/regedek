@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { profiles } from '@/lib/profiles'
+import { external, REGEDEK_SITE } from '@/lib/regedek'
 import {
   ArrowRight, House, BookOpen, Calculator, ChartNoAxesCombined, CircleHelp, Compass, FileBarChart,
   Layers3, Lightbulb, Map, MapPin, MousePointerClick, Recycle, Route, SlidersHorizontal,
-  Sparkles, TrendingUp, TriangleAlert, Wallet, type LucideIcon,
+  Sparkles, TrendingUp, TriangleAlert, Wallet, Settings2, type LucideIcon,
 } from 'lucide-react'
 
 type JourneyStep = {
@@ -73,6 +74,7 @@ const transitions: Transition[] = [
   { from: 'Barre supérieure', trigger: 'Menu du profil → « Changer de profil »', to: 'Page d’accueil, section Profils' },
   { from: 'Barre latérale', trigger: 'Clic sur une entrée du menu', to: 'Page correspondante' },
   { from: 'Barre supérieure', trigger: 'Bouton Aide (?)', to: 'Documentation' },
+  { from: 'Barre supérieure', trigger: 'Pastille du taux « 1 USD = … CDF »', to: 'Paramètres' },
   { from: 'Tableau de bord', trigger: '« Nouvelle étude » → « Créer l’étude »', to: 'Simulations & études' },
   { from: 'Tableau de bord', trigger: '« Lancer une simulation » (encadré À retenir)', to: 'Fenêtre « Démarrer une étude »' },
   { from: 'Tableau de bord', trigger: '« Explorer », « Voir l’analyse », « Consulter tous les points »', to: 'Simulations & études' },
@@ -82,7 +84,8 @@ const transitions: Transition[] = [
 ]
 
 const moduleCommon = [
-  { label: 'Exporter / Télécharger les lignes', result: 'Télécharge un fichier CSV (séparateur « ; », encodage UTF-8) contenant uniquement les lignes actuellement filtrées.' },
+  { label: 'CSV', result: 'Télécharge un fichier CSV (séparateur « ; », UTF-8) avec un en-tête descriptif et uniquement les lignes actuellement filtrées.' },
+  { label: 'PDF / Rapport PDF des lignes', result: 'Génère un rapport PDF de la page : indicateurs, graphique, tableau des lignes filtrées et point de vigilance.' },
   { label: 'Action principale (bouton vert)', result: 'Ouvre une fenêtre demandant un nom. L’entrée est ajoutée en tête du tableau, les autres colonnes affichent « À renseigner ».' },
   { label: 'Recherche', result: 'Filtre les lignes contenant le texte saisi, dans n’importe quelle colonne (insensible à la casse).' },
   { label: 'Filtre par catégorie', result: 'Restreint le tableau aux lignes contenant la catégorie choisie (statut, priorité, filière…).' },
@@ -95,7 +98,7 @@ const pages: PageDoc[] = [
     purpose: 'Page d’accueil. Elle donne une vue d’ensemble de la performance économique et opérationnelle du réseau de collecte à Kinshasa sur la période Jan. — Juin 2026.',
     audience: 'Direction générale, analystes financiers, responsables d’exploitation.',
     zones: [
-      { name: 'Indicateurs clés (6 cartes)', detail: 'Points de collecte (34 / 400), ménages abonnés, recettes et charges mensuelles, excédent d’exploitation et marge, tonnage collecté. Les montants suivent la devise choisie.' },
+      { name: 'Indicateurs clés (6 cartes)', detail: 'Points de collecte (34 / 400), ménages abonnés, recettes et charges mensuelles, excédent d’exploitation et marge, tonnage collecté. Les montants suivent la devise choisie ; en CDF ils sont convertis au taux défini dans Paramètres.' },
       { name: 'Évolution financière du réseau', detail: 'Courbes des recettes et des charges prévisionnelles sur 12 mois. Le sélecteur Mensuel / Cumulé change le mode de lecture.' },
       { name: 'Répartition des déchets', detail: 'Anneau des 3 480 t mensuelles par filière : organiques 40 %, PET 15 %, autres recyclables 10 %, résiduels 35 %.' },
       { name: 'Couverture territoriale', detail: 'Carte interactive (Leaflet / OpenStreetMap) de la Gombe : périmètre indicatif de la commune, points opérationnels (vert foncé) et en développement (vert clair). Cliquez sur un point pour voir son identifiant et son statut ; utilisez + / − pour zoomer et faites glisser pour vous déplacer. Le bouton ⤢ (ou « Ouvrir la carte ») l’affiche en plein écran, où la molette permet aussi de zoomer ; fermez avec ✕, Échap ou un clic à côté.' },
@@ -109,10 +112,11 @@ const pages: PageDoc[] = [
       { label: 'Ouvrir la carte / bouton ⤢', result: 'Affiche la carte en plein écran.' },
       { label: 'Explorer, Voir l’analyse, Consulter tous les points', result: 'Ouvrent directement la page Simulations & études.' },
       { label: 'Lancer une simulation', result: 'Ouvre la fenêtre « Démarrer une étude ».' },
-      { label: 'Exporter les indicateurs (bas de page)', result: 'Télécharge regedek-indicateurs-demo.csv avec les indicateurs clés.' },
+      { label: 'Rapport PDF (en-tête) / Synthèse PDF (bas de page)', result: 'Télécharge la synthèse exécutive en PDF, avec graphiques et tableaux.' },
+      { label: 'Indicateurs CSV (bas de page)', result: 'Télécharge les indicateurs, l’évolution financière et la répartition des déchets en CSV.' },
     ],
     next: ['Simulations & études', 'Points de collecte', 'Territoires & zones'],
-    tip: 'Commencez toujours par choisir la devise : elle s’applique aux montants de toutes les pages.',
+    tip: 'Commencez toujours par choisir la devise : elle s’applique aux montants de toutes les pages. En CDF, vérifiez dans Paramètres que le taux correspond au cours du jour de la BCC.',
   },
   {
     id: 'points-de-collecte', page: 'Points de collecte', section: 'PILOTAGE', icon: MapPin,
@@ -158,6 +162,7 @@ const pages: PageDoc[] = [
     ],
     actions: [
       { label: 'Sélecteur Scénario', result: 'Applique les valeurs prédéfinies d’adhésion, de recouvrement, de valorisation et d’OPEX.' },
+      { label: 'Rapport PDF', result: 'Génère le rapport PDF de l’étude avec les hypothèses saisies : résultats, trésorerie cumulée sur 3 ans, composition des recettes, comparaison des scénarios et recommandation.' },
       { label: 'Enregistrer', result: 'Marque l’étude comme « Étude enregistrée » (dans la session uniquement).' },
       { label: 'Basculer de scénario', result: 'Passe du scénario Réaliste au Pessimiste, ou de tout autre scénario au Réaliste.' },
       { label: '← Tableau de bord', result: 'Retour à la page d’accueil.' },
@@ -242,16 +247,20 @@ const pages: PageDoc[] = [
   },
   {
     id: 'rapports', page: 'Rapports', section: 'RESSOURCES', icon: FileBarChart,
-    purpose: 'Consulter les synthèses de pilotage et exporter les indicateurs.',
+    purpose: 'Centre de rapports : produire des rapports PDF illustrés (couleurs, graphiques, tableaux) et des exports CSV prêts pour un tableur.',
     audience: 'Tous les profils, partenaires externes.',
     zones: [
-      { name: 'Indicateurs', detail: 'Rapports disponibles (4), dernière période, format d’export (CSV).' },
-      { name: 'Tableau détaillé', detail: 'Rapport, période, contenu, date de mise à jour, disponibilité.' },
+      { name: 'Indicateurs', detail: 'Rapports disponibles (7), formats (PDF · CSV), nombre de rapports générés pendant la session.' },
+      { name: 'Catalogue', detail: 'Une carte par rapport : période, sources, description, aperçu du graphique principal et contenu. Rapports : Synthèse exécutive, Performance des points, Couverture territoriale, Modèle économique, Valorisation matière, Répartition des recettes, Étude de rentabilité.' },
+      { name: 'Historique de la session', detail: 'Liste des rapports et exports générés depuis toutes les pages (rapport, format, date, profil, devise). Il est vidé à la fermeture de l’onglet.' },
     ],
-    actions: [{ label: 'Générer un rapport', result: 'Ajoute un rapport temporaire à la liste.' }],
-    data: ['Filtre : Disponible.'],
+    actions: [
+      { label: 'Télécharger le PDF', result: 'Génère dans le navigateur un PDF A4 : en-tête avec le logo REGEDEK, indicateurs en couleur, graphiques (courbes, barres, anneaux), tableaux colorés, encadré « À retenir » et pied de page numéroté.' },
+      { label: 'CSV', result: 'Télécharge les données du rapport, précédées d’un en-tête (titre, date, profil, devise, taux de change appliqué, avertissement « données fictives »).' },
+      { label: 'Synthèse PDF / CSV (en-tête)', result: 'Raccourcis vers la synthèse exécutive.' },
+    ],
     next: ['Référentiels'],
-    tip: 'Filtrez avant d’exporter : le fichier CSV contient uniquement les lignes visibles.',
+    tip: 'Le rapport « Étude de rentabilité » reprend les valeurs par défaut ; pour exporter vos propres hypothèses, utilisez le bouton « Rapport PDF » de la page Simulations & études.',
   },
   {
     id: 'referentiels', page: 'Référentiels', section: 'RESSOURCES', icon: BookOpen,
@@ -263,19 +272,39 @@ const pages: PageDoc[] = [
     ],
     actions: [{ label: 'Ajouter une entrée', result: 'Ajoute un paramètre temporaire au référentiel.' }],
     data: ['Filtres : Actif, À valider.'],
+    next: ['Paramètres'],
+    tip: 'Les paramètres « À valider » sont des hypothèses et ne constituent pas des tarifs officiels. La première ligne reprend le taux USD/CDF appliqué.',
+  },
+  {
+    id: 'parametres', page: 'Paramètres', section: 'RESSOURCES', icon: Settings2,
+    purpose: 'Régler le taux de change USD/CDF utilisé pour convertir tous les montants, et la devise d’affichage.',
+    audience: 'Administrateurs de la plateforme, équipe financière.',
+    zones: [
+      { name: 'Taux de change USD/CDF', detail: 'Taux appliqué (CDF pour 1 USD) et son origine : cours officiel de la Banque Centrale du Congo ou saisie manuelle. Valeur par défaut : 2 259,44 CDF, cours officiel BCC du 14 décembre 2026.' },
+      { name: 'Devise d’affichage', detail: 'USD (devise des données de référence) ou CDF (montants convertis). Même réglage que le sélecteur de la barre supérieure.' },
+      { name: 'Convertisseur', detail: 'Convertit un montant en USD avec le taux saisi, avant même de l’appliquer.' },
+      { name: 'Aperçu des montants', detail: 'Exemples de montants de la plateforme (forfait, résultat d’un point, CAPEX, recettes du réseau, budget) en USD et en CDF.' },
+      { name: 'Historique des taux', detail: 'Les dix dernières modifications du taux sur ce navigateur.' },
+    ],
+    actions: [
+      { label: 'Appliquer le taux', result: 'Enregistre le nouveau taux (entre 100 et 100 000 CDF) ; tableau de bord, modules, simulation et rapports PDF/CSV l’utilisent aussitôt.' },
+      { label: 'Rétablir le cours BCC', result: 'Revient au cours officiel de référence de la Banque Centrale du Congo.' },
+      { label: 'Consulter les cours sur bcc.cd', result: 'Ouvre la page des cours de change de la BCC dans un nouvel onglet pour relever le cours du jour.' },
+    ],
+    data: ['Taux et devise conservés dans le navigateur (localStorage) ; ils sont conservés d’une visite à l’autre.'],
     next: ['Tableau de bord'],
-    tip: 'Les paramètres « À valider » sont des hypothèses et ne constituent pas des tarifs officiels.',
+    tip: 'La plateforme ne se connecte pas au site de la BCC : reportez le cours publié chaque jour pour que les montants en CDF restent à jour.',
   },
 ]
 
 const limits = [
+  'Les rapports sont générés dans le navigateur à partir des données fictives, saisies en USD ; en CDF, les montants sont convertis au taux défini dans Paramètres.',
   'Le profil choisi détermine la page de départ et l’identité affichée, mais ne restreint pas l’accès aux autres pages.',
   'Toutes les données sont fictives et servent uniquement à la démonstration.',
   'Rien n’est enregistré sur un serveur : un rechargement de la page réinitialise les ajouts, les études et les filtres.',
   'Changer de page réinitialise également les entrées ajoutées dans les pages modules.',
-  'Dans les pages modules, la devise s’applique aux indicateurs mais pas aux montants des tableaux.',
   'Le sélecteur de période, la recherche globale et les notifications de la barre supérieure ne sont pas encore actifs.',
-  'Le passage en CDF change le symbole monétaire sans appliquer de taux de change.',
+  'Le taux USD/CDF n’est pas mis à jour automatiquement : il faut reporter le cours du jour de la BCC dans Paramètres.',
 ]
 
 const glossary = [
@@ -324,6 +353,7 @@ export default function DocumentationPage({ onNavigate }: { onNavigate: (page: s
         <section id="doc-accueil" className="panel doc-section">
           <div className="panel-heading"><div><span className="panel-icon"><House size={17} /></span><div><h2>Page d’accueil & profils</h2><p>Point d’entrée de la plateforme, à l’adresse /</p></div></div><Link className="text-action" href="/">Ouvrir l’accueil <ArrowRight size={13} /></Link></div>
           <p className="doc-lead">La page d’accueil présente la plateforme et permet de choisir un profil. Elle comprend : une accroche avec un aperçu d’étude, le fonctionnement en cinq étapes (cliquables), la sélection du profil, les modules, les engagements et un appel à l’action « Commencer ».</p>
+          <p className="doc-muted">Elle présente aussi la REGEDEK (missions, chiffres clés, services aux citoyens, coordonnées), avec des liens vers le site officiel <a className="doc-link" href={REGEDEK_SITE} {...external}>www.regedek.cd</a>. Ce lien figure également dans le menu latéral et dans le menu du profil.</p>
           <p className="doc-muted">Chaque profil ouvre la plateforme sur un espace de départ différent. Le profil choisi est mémorisé dans le navigateur ; il s’affiche en haut à droite, avec un menu pour en changer ou revenir à l’accueil.</p>
           <div className="table-scroll"><table className="doc-table"><thead><tr><th>Profil</th><th>Fonction</th><th>Mission</th><th>Espace de départ</th></tr></thead><tbody>
             {profiles.map((p) => <tr key={p.id}><td><strong>{p.category}</strong></td><td>{p.name} — {p.role}</td><td>{p.mission}</td><td><PageLink page={p.startPage} /></td></tr>)}
@@ -359,7 +389,7 @@ export default function DocumentationPage({ onNavigate }: { onNavigate: (page: s
           <div className="panel-heading"><div><span className="panel-icon"><Compass size={17} /></span><div><h2>Structure de l’interface</h2><p>Les éléments présents sur toutes les pages</p></div></div></div>
           <div className="doc-grid">
             <div className="doc-card"><h3>Barre latérale</h3><p>Menu principal organisé en quatre sections : <strong>Pilotage</strong>, <strong>Analyse</strong>, <strong>Opérations</strong> et <strong>Ressources</strong>. La page active est surlignée en vert clair. Le bouton <strong>Réduire le menu</strong>, en bas, ne garde que les icônes (le nom de la page s’affiche au survol) ; ce choix est mémorisé dans le navigateur. Sur mobile, le menu s’ouvre avec le bouton ☰.</p></div>
-            <div className="doc-card"><h3>Barre supérieure</h3><p>Sélecteur de <strong>devise</strong> (USD / CDF) appliqué aux montants, bouton <strong>Aide</strong> qui ouvre cette documentation, et profil de l’utilisateur connecté.</p></div>
+            <div className="doc-card"><h3>Barre supérieure</h3><p>Sélecteur de <strong>devise</strong> (USD / CDF) appliqué aux montants, pastille du <strong>taux de change</strong> (ouvre Paramètres), bouton <strong>Aide</strong> qui ouvre cette documentation, et profil de l’utilisateur connecté.</p></div>
             <div className="doc-card"><h3>Bandeau démonstration</h3><p>Rappelle en haut de chaque page que les données sont fictives. Sur le tableau de bord et la simulation, il peut être fermé avec ✕.</p></div>
             <div className="doc-card"><h3>Messages de confirmation</h3><p>Une notification apparaît en bas de l’écran après une action (création d’étude, export, ajout). Elle peut être fermée manuellement.</p></div>
           </div>

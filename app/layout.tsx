@@ -7,24 +7,11 @@ const _geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const _geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
-  title: 'REGEDEK SmartWaste — Pilotage des déchets à Kinshasa',
-  description: 'Plateforme de simulation économique, de planification territoriale et de pilotage des points de collecte de déchets à Kinshasa.',
+  title: 'REGEDEK SmartWaste — Régie de Gestion des Déchets de Kinshasa',
+  description: 'Plateforme d’aide à la décision de la REGEDEK (Régie de Gestion des Déchets de Kinshasa) : simulation économique, planification territoriale et pilotage des points de collecte.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: [{ url: '/icon-light-32x32.png', type: 'image/png', sizes: '32x32' }, { url: '/regedek-mark.png', type: 'image/png', sizes: '256x256' }],
     apple: '/apple-icon.png',
   },
 }
