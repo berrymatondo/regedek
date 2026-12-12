@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowRightLeft, Check, Coins, ExternalLink, History, Landmark, RotateCcw, Settings2, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { external } from '@/lib/regedek'
+import { modules } from '@/lib/module-data'
 import {
   BCC_REFERENCE, convertMoneyText, formatRate, loadFxHistory, RATE_MAX, RATE_MIN,
   type Currency, type FxHistoryEntry, type FxSettings,
@@ -14,7 +15,7 @@ const examples = [
   { label: 'Résultat mensuel du point GOM-001', value: '+2 300 USD' },
   { label: 'Investissement initial d’un point (CAPEX)', value: '45 000 USD' },
   { label: 'Recettes mensuelles du réseau', value: '142 800 USD' },
-  { label: 'Budget d’investissement de référence', value: '1,42 M USD' },
+  { label: 'Budget d’investissement de référence', value: modules['Investissements'].metrics[0].value },
 ]
 
 const formatDate = (iso: string, withTime = false) => new Date(iso).toLocaleString('fr-FR', withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'long' })

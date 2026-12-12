@@ -2,11 +2,13 @@
 
 import Link from 'next/link'
 import { profiles } from '@/lib/profiles'
+import { defaultStudy, referenceStudy } from '@/lib/study'
+import { computeInvestment, defaultInvest, DSCR_COVENANT, HORIZON, START_YEAR } from '@/lib/investment'
 import { external, REGEDEK_SITE } from '@/lib/regedek'
 import {
   ArrowRight, House, BookOpen, Calculator, ChartNoAxesCombined, CircleHelp, Compass, FileBarChart,
   Layers3, Lightbulb, Map, MapPin, MousePointerClick, Recycle, Route, SlidersHorizontal,
-  Sparkles, TrendingUp, TriangleAlert, Wallet, Settings2, type LucideIcon,
+  Sparkles, TrendingUp, TriangleAlert, Wallet, Settings2, Landmark, ShieldAlert, type LucideIcon,
 } from 'lucide-react'
 
 type JourneyStep = {
@@ -16,6 +18,11 @@ type JourneyStep = {
   pages: string[]
   actions: string[]
 }
+
+const fmt = (n: number, digits = 0) => n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+const basePlan = computeInvestment(defaultInvest)
+const pctDoc = (v: number | null) => (v === null ? 'n.d.' : `${fmt(v, 1)} %`)
 
 type PageDoc = {
   id: string
@@ -27,6 +34,7 @@ type PageDoc = {
   zones: { name: string; detail: string }[]
   actions: { label: string; result: string }[]
   data?: string[]
+  concepts?: { term: string; meaning: string; reading: string; example: string }[]
   next: string[]
   tip: string
 }
@@ -99,10 +107,10 @@ const pages: PageDoc[] = [
     audience: 'Direction générale, analystes financiers, responsables d’exploitation.',
     zones: [
       { name: 'Indicateurs clés (6 cartes)', detail: 'Points de collecte (34 / 400), ménages abonnés, recettes et charges mensuelles, excédent d’exploitation et marge, tonnage collecté. Les montants suivent la devise choisie ; en CDF ils sont convertis au taux défini dans Paramètres.' },
-      { name: 'Évolution financière du réseau', detail: 'Courbes des recettes et des charges prévisionnelles sur 12 mois. Le sélecteur Mensuel / Cumulé change le mode de lecture.' },
-      { name: 'Répartition des déchets', detail: 'Anneau des 3 480 t mensuelles par filière : organiques 40 %, PET 15 %, autres recyclables 10 %, résiduels 35 %.' },
+      { name: 'Évolution financière du réseau', detail: 'Courbes des recettes et des charges du réseau en 2026 : réalisé de janvier à juin (juin = indicateurs clés : 142 800 de recettes, 118 400 de charges), prévision ensuite. Le sélecteur Mensuel / Cumulé change le mode de lecture.' },
+      { name: 'Répartition des déchets', detail: 'Anneau des 3 480 t mensuelles par filière : organiques (compost) 40 %, PET 15 %, bio-makala 10 %, résiduels 35 % — mêmes filières que la page Valorisation.' },
       { name: 'Couverture territoriale', detail: 'Carte interactive (Leaflet / OpenStreetMap) de la Gombe : périmètre indicatif de la commune, points opérationnels (vert foncé) et en développement (vert clair). Cliquez sur un point pour voir son identifiant et son statut ; utilisez + / − pour zoomer et faites glisser pour vous déplacer. Le bouton ⤢ (ou « Ouvrir la carte ») l’affiche en plein écran, où la molette permet aussi de zoomer ; fermez avec ✕, Échap ou un clic à côté.' },
-      { name: 'Performance des points', detail: 'Répartition des 34 points renseignés : excédentaires, à surveiller, déficitaires.' },
+      { name: 'Performance des points', detail: 'Résultat des 22 points opérationnels (sur 34 renseignés, dont 12 en développement) : excédentaires, à surveiller, déficitaires.' },
       { name: 'Meilleures performances', detail: 'Classement des points par excédent mensuel (recettes, charges, résultat).' },
       { name: 'À retenir', detail: 'Recommandation de déploiement, avec accès direct à la simulation.' },
     ],
@@ -137,9 +145,9 @@ const pages: PageDoc[] = [
     purpose: 'Comparer les communes de Kinshasa et repérer les secteurs prioritaires pour étendre le réseau.',
     audience: 'Planification territoriale, direction.',
     zones: [
-      { name: 'Indicateurs', detail: 'Communes ciblées (24), couverture estimée (18,6 %), zones prioritaires (7).' },
-      { name: 'Tableau détaillé', detail: 'Colonnes : territoire, ménages estimés, couverture, potentiel mensuel, priorité.' },
-      { name: 'À retenir', detail: 'Gombe combine la meilleure couverture et un fort potentiel de densification.' },
+      { name: 'Indicateurs', detail: 'Communes ciblées (24, dont 5 desservies), couverture estimée (6,8 % des ménages des communes desservies), points à créer (29, soit +40 600 / mois en scénario réaliste).' },
+      { name: 'Tableau détaillé', detail: 'Colonnes : territoire, ménages estimés, points actifs (22 au total), couverture (ménages abonnés ÷ ménages), points à créer, excédent potentiel (points à créer × 1 400, résultat d’un point type), priorité.' },
+      { name: 'À retenir', detail: 'Gombe combine la meilleure couverture (24,5 %) et 10 points à créer, soit +14 000 / mois : c’est le chiffre repris dans l’encadré « Potentiel de déploiement » du tableau de bord.' },
     ],
     actions: [{ label: 'Créer une zone', result: 'Ajoute une zone temporaire au tableau.' }],
     data: ['Filtres : Toutes les priorités, Élevée, À étudier.'],
@@ -148,7 +156,7 @@ const pages: PageDoc[] = [
   },
   {
     id: 'simulations', page: 'Simulations & études', section: 'ANALYSE', icon: Calculator,
-    purpose: 'Cœur analytique de la plateforme : une étude de rentabilité interactive pour un point de collecte (exemple : GOM-001, La Gombe). Tous les résultats sont recalculés en direct à chaque modification.',
+    purpose: 'Cœur analytique de la plateforme : une étude de rentabilité interactive pour un point de collecte (exemple : GOM-012, Gare centrale à La Gombe, un site « En étude » de la page Points de collecte). Tous les résultats sont recalculés en direct à chaque modification.',
     audience: 'Analystes financiers, porteurs de projet.',
     zones: [
       { name: 'Contexte de l’étude', detail: 'Commune, quartier, ménages accessibles, opérateur, date de mise en service.' },
@@ -177,15 +185,29 @@ const pages: PageDoc[] = [
       'Tarif d’équilibre = (OPEX − valorisation) ÷ (abonnés × recouvrement)',
       'Retour sur investissement = CAPEX ÷ (résultat mensuel × 12), en années',
     ],
+    concepts: [
+      {
+        term: 'Seuil de rentabilité',
+        meaning: 'Nombre minimal d’abonnés qui doivent payer pour que les recettes couvrent exactement les charges d’exploitation, avec le forfait et le taux de recouvrement saisis. C’est un objectif de volume : combien de ménages faut-il convaincre ?',
+        reading: 'Comparez-le aux abonnés prévisionnels. Si les abonnés prévus dépassent le seuil, le point est excédentaire ; l’écart mesure la marge de sécurité. Si le seuil dépasse le nombre de ménages accessibles, le point ne peut pas être rentable avec ce forfait.',
+        example: `(${fmt(defaultStudy.opex)} − ${fmt(defaultStudy.otherRevenue)}) ÷ (${fmt(defaultStudy.fee)} × ${defaultStudy.recovery} %) = ${fmt(defaultStudy.opex - defaultStudy.otherRevenue)} ÷ ${fmt(defaultStudy.fee * defaultStudy.recovery / 100)} = ${fmt(referenceStudy.breakEven)} abonnés. Avec ${fmt(referenceStudy.projected)} abonnés prévus, la marge de sécurité est de ${fmt(referenceStudy.projected - referenceStudy.breakEven)} abonnés.`,
+      },
+      {
+        term: 'Tarif d’équilibre indicatif',
+        meaning: 'Forfait mensuel minimal qui, avec le nombre d’abonnés prévus et le taux de recouvrement saisis, permet tout juste de couvrir les charges d’exploitation. C’est un objectif de prix : combien faut-il facturer à chaque ménage ?',
+        reading: 'Sous ce tarif le point est déficitaire, au-dessus il dégage un excédent. Il est « indicatif » : il ne couvre ni l’amortissement du CAPEX ni une marge, et ne tient pas compte de la capacité à payer des ménages ni de l’effet d’un prix plus élevé sur l’adhésion.',
+        example: `(${fmt(defaultStudy.opex)} − ${fmt(defaultStudy.otherRevenue)}) ÷ (${fmt(referenceStudy.projected)} × ${defaultStudy.recovery} %) = ${fmt(defaultStudy.opex - defaultStudy.otherRevenue)} ÷ ${fmt(referenceStudy.projected * defaultStudy.recovery / 100)} ≈ ${fmt(referenceStudy.equilibriumFee, 2)} USD par mois. Le forfait de ${fmt(defaultStudy.fee)} USD laisse donc une marge d’environ ${fmt(defaultStudy.fee - referenceStudy.equilibriumFee, 2)} USD par abonné.`,
+      },
+    ],
     next: ['Scénarios', 'Tarification', 'Investissements'],
-    tip: 'Pour trouver le forfait minimal viable, lisez le « Tarif d’équilibre indicatif » puis reportez-le dans le champ Forfait mensuel.',
+    tip: 'Les deux indicateurs répondent à la même question sous deux angles : à forfait donné, combien d’abonnés faut-il (seuil de rentabilité) ; à abonnés donnés, quel forfait faut-il (tarif d’équilibre). Pour trouver le forfait minimal viable, lisez le « Tarif d’équilibre indicatif » puis reportez-le dans le champ Forfait mensuel.',
   },
   {
     id: 'scenarios', page: 'Scénarios', section: 'ANALYSE', icon: SlidersHorizontal,
-    purpose: 'Comparer les hypothèses de croissance (adhésion, recouvrement) et leur effet sur l’équilibre du réseau.',
+    purpose: 'Comparer les hypothèses de croissance (adhésion, recouvrement) et leur effet sur l’équilibre d’un point de collecte type. Les chiffres sont calculés avec le moteur de la simulation (valeurs par défaut) : ils coïncident avec le tableau « Comparaison des scénarios » de Simulations & études.',
     audience: 'Analystes financiers, comité de direction.',
     zones: [
-      { name: 'Indicateurs', detail: 'Scénarios disponibles (3), résultat réaliste mensuel, seuil de couverture.' },
+      { name: 'Indicateurs', detail: 'Scénarios disponibles (3), résultat réaliste mensuel par point (+1 400), seuil de rentabilité (550 abonnés) et taux de couverture (146,7 %).' },
       { name: 'Tableau détaillé', detail: 'Colonnes : scénario, adhésion, recouvrement, recettes / mois, résultat / mois. Les déficits sont en rouge.' },
     ],
     actions: [{ label: 'Créer un scénario', result: 'Ajoute un scénario temporaire au tableau.' }],
@@ -195,29 +217,90 @@ const pages: PageDoc[] = [
   },
   {
     id: 'tarification', page: 'Tarification', section: 'ANALYSE', icon: Wallet,
-    purpose: 'Examiner les forfaits proposés aux ménages et aux professionnels, et leur contribution aux recettes.',
-    audience: 'Direction commerciale, analystes financiers.',
+    purpose: 'Consulter et ajuster la grille tarifaire de la REGEDEK : les forfaits proposés aux ménages et aux professionnels, et leur contribution aux recettes. Tous les montants sont mensuels (par ménage et par mois). La grille est unique : les mêmes offres et les mêmes prix s’appliquent dans toutes les communes. Les chiffres portent sur le réseau actuel, c’est-à-dire les 5 communes desservies (Gombe, Lemba, Limete, Ngaliema, Bandalungwa), et non sur toute la ville : les 19 autres communes de Kinshasa n’ont pas encore d’abonnés.',
+    audience: 'Responsable commercial et Direction générale (modification) ; autres profils en lecture seule.',
     zones: [
-      { name: 'Indicateurs', detail: 'Forfait de référence (5 / mois), taux de recouvrement (80 %), ménages abonnés.' },
-      { name: 'Tableau détaillé', detail: 'Offres Essentiel, Standard et Professionnel : forfait, ménages concernés, recouvrement, recettes estimées.' },
+      { name: 'Périmètre', detail: 'Pastilles sous le titre : « Montants mensuels », « Réseau actuel · 5 communes desservies », « Même grille dans toutes les communes ».' },
+      { name: 'Indicateurs', detail: 'Forfait de référence (offre Standard, par ménage et par mois), recouvrement moyen pondéré par le nombre de ménages de chaque offre, abonnements encaissés par mois et nombre de ménages abonnés (28 560).' },
+      { name: 'Tableau des offres', detail: 'Essentiel (ménages modestes), Standard (ménages), Professionnel (commerces et bureaux) : forfait / mois, ménages abonnés, recouvrement, recettes estimées / mois.' },
+      { name: 'Grille tarifaire de référence', detail: 'Éditeur du forfait (USD) et du taux de recouvrement (%) de chaque offre, avec l’impact immédiat sur les abonnements, les recettes du réseau et l’excédent d’exploitation. Indique la date et l’auteur de la dernière modification.' },
+      { name: 'Abonnements par commune', detail: 'Pour chacune des 5 communes : ménages, ménages abonnés, couverture, part des abonnés du réseau et recettes d’abonnements / mois, avec une ligne de total. Comme la grille est la même partout, les recettes d’une commune sont proportionnelles à son nombre d’abonnés.' },
     ],
-    actions: [{ label: 'Simuler un tarif', result: 'Ajoute une offre tarifaire temporaire au tableau.' }],
-    data: ['Filtres : Essentiel, Standard, Professionnel.'],
-    next: ['Investissements', 'Simulations & études'],
-    tip: 'Toute hausse de forfait doit être rapprochée du taux de recouvrement et de la capacité de paiement locale.',
+    actions: [
+      { label: 'Enregistrer la grille', result: 'Réservé au Responsable commercial et à la Direction générale. Enregistre la grille dans le navigateur et met à jour toute la plateforme : indicateurs, tableau de bord, répartition des recettes, investissements (retour indicatif), rapports PDF et CSV.' },
+      { label: 'Grille par défaut', result: 'Rétablit la grille de référence de la démonstration (3 / 5 / 12 USD ; 86 / 80 / 92 %).' },
+      { label: 'Annuler', result: 'Abandonne les saisies non enregistrées.' },
+      { label: 'Simuler un tarif', result: 'Ajoute une ligne temporaire au tableau, sans effet sur les calculs ; elle disparaît au changement de page.' },
+      { label: 'CSV / PDF', result: 'Exportent les offres et le tableau des abonnements par commune.' },
+    ],
+    data: ['Filtres : Essentiel, Standard, Professionnel.', 'Forfait : 0,5 à 100 USD ; recouvrement : 1 à 100 %.', 'Recettes d’une offre = forfait × ménages abonnés × recouvrement (arrondi à la centaine).', 'Recettes d’une commune = abonnés de la commune × recette moyenne par abonné.'],
+    next: ['Répartition des recettes', 'Simulations & études'],
+    tip: 'Qui peut modifier ? Seuls les profils Responsable commercial et Direction générale voient les champs actifs ; les autres profils consultent la grille en lecture seule. Le nombre de ménages par offre reste celui observé : l’effet d’une hausse de prix sur l’adhésion n’est pas modélisé, à apprécier avec le recouvrement et la capacité de paiement locale.',
   },
   {
     id: 'investissements', page: 'Investissements', section: 'ANALYSE', icon: Layers3,
     purpose: 'Planifier les dépenses de lancement (CAPEX) et suivre les besoins de financement du réseau.',
     audience: 'Direction financière, bailleurs.',
     zones: [
-      { name: 'Indicateurs', detail: 'Budget de référence (1,42 M), déploiement engagé (34 points), retour indicatif (3,8 ans).' },
+      { name: 'Indicateurs', detail: 'Budget de référence (1,65 M, somme des postes du tableau), déploiement engagé (34 points), retour indicatif (5,6 ans = budget ÷ excédent annuel du réseau de 24 400 × 12).' },
       { name: 'Tableau détaillé', detail: 'Postes : bacs, tricycles, centres de tri, sensibilisation — unité, coût indicatif, quantité cible, priorité.' },
     ],
     actions: [{ label: 'Ajouter un investissement', result: 'Ajoute un poste d’investissement temporaire.' }],
     data: ['Filtres : Haute, Moyenne.'],
     next: ['Valorisation', 'Simulations & études'],
     tip: 'Les coûts unitaires sont des hypothèses à confirmer par devis avant toute décision.',
+  },
+  {
+    id: 'plan-investissement', page: 'Plan d’investissement', section: 'ANALYSE', icon: Landmark,
+    purpose: `Démontrer aux investisseurs et aux prêteurs la rentabilité du programme de déploiement sur ${HORIZON} ans (${START_YEAR} — ${START_YEAR + HORIZON - 1}) : flux de trésorerie, VAN, TRI, montage financier et capacité de remboursement. Le programme finance les ${defaultInvest.points} nouveaux points de la page Territoires & zones pour le budget de la page Investissements ; chaque point suit le modèle de la simulation (point type à ${fmt(referenceStudy.balance)} USD d’excédent mensuel).`,
+    audience: 'Direction générale, direction financière, bailleurs, banques et investisseurs.',
+    zones: [
+      { name: 'Avis', detail: `Bandeau de synthèse calculé : rentable si la VAN est positive, finançable si le DSCR minimal atteint ${fmt(DSCR_COVENANT, 1)}. Plan de base : VAN ${fmt(basePlan.npv)} USD, TRI ${pctDoc(basePlan.irr)}, DSCR minimal ${fmt(basePlan.minDscr ?? 0, 2)}.` },
+      { name: 'Indicateurs', detail: 'VAN du projet, TRI du projet, TRI des fonds propres, délai de récupération (simple et actualisé), besoin de financement maximal, DSCR minimal et moyen.' },
+      { name: 'Hypothèses du plan', detail: 'Quatre groupes modifiables : programme (points, investissement, retard), exploitation d’un point (ménages, adhésion, forfait, recouvrement, valorisation, charges, montée en charge), croissance & fiscalité (indexation, inflation, renouvellement, impôt, amortissement, taux d’actualisation), financement (subvention, prêt, taux, durée, différé). Le bouton « Plan de base » rétablit les valeurs par défaut.' },
+      { name: 'Flux de trésorerie du projet', detail: 'Barres annuelles (rouge pendant l’investissement, vert ensuite) et courbe de trésorerie cumulée : le point où la courbe repasse au-dessus de zéro donne le délai de récupération.' },
+      { name: 'Montage financier', detail: 'Anneau subvention / prêt / fonds propres et barres d’utilisation des fonds (postes de la page Investissements).' },
+      { name: 'Capacité de remboursement', detail: `DSCR de chaque année de remboursement, comparé au seuil bancaire de ${fmt(DSCR_COVENANT, 1)} ; « différé » pendant les années où seuls les intérêts sont payés.` },
+      { name: 'Plan financier sur 10 ans', detail: 'Tableau annuel : points en service, recettes, charges, excédent brut (EBE), impôt, investissements, flux disponible, cumul, service de la dette, DSCR, avec totaux.' },
+    ],
+    actions: [
+      { label: 'Dossier investisseur PDF', result: 'Génère le rapport complet : synthèse et avis, montage financier, projection, DSCR, tornado de sensibilité, tests de résistance, seuils de rupture, hypothèses et méthode.' },
+      { label: 'CSV', result: 'Exporte les indicateurs, le plan financier détaillé (y compris intérêts et remboursements), la sensibilité, les tests de résistance, les seuils et les hypothèses.' },
+      { label: 'Plan de base', result: 'Rétablit toutes les hypothèses par défaut.' },
+    ],
+    data: [
+      'Recettes d’un point = (abonnements encaissés + valorisation) × 12 × indexation',
+      'Flux disponible = EBE − impôt − CAPEX − renouvellement',
+      'VAN = Σ flux disponible ÷ (1 + taux d’actualisation)^année',
+      'TRI = taux pour lequel la VAN est nulle',
+      'DSCR = (EBE − impôt − renouvellement) ÷ (intérêts + remboursement)',
+      'TRI fonds propres : apports en fonds propres puis flux après service de la dette',
+    ],
+    next: ['Risques & sensibilité', 'Rapports'],
+    tip: 'Le plan est volontairement prudent : analyse incrémentale (le réseau existant n’est pas compté), 6 mois d’exploitation l’année d’ouverture et aucune valeur résiduelle en fin de période. Les hypothèses sont enregistrées dans le navigateur et reprises par le dossier PDF.',
+  },
+  {
+    id: 'risques', page: 'Risques & sensibilité', section: 'ANALYSE', icon: ShieldAlert,
+    purpose: 'Montrer ce qui peut faire dérailler le plan d’investissement, de combien et à partir de quel seuil, pour que les investisseurs voient que les risques sont identifiés et mesurés.',
+    audience: 'Investisseurs, prêteurs, comité d’investissement, direction financière.',
+    zones: [
+      { name: 'Indicateurs', detail: 'Nombre de tests de résistance absorbés, hypothèse la plus sensible, marge de sécurité sur le taux de recouvrement.' },
+      { name: 'Sensibilité de la VAN (tornado)', detail: 'Pour 9 hypothèses (forfait, recouvrement, adhésion, charges, CAPEX, valorisation, taux d’actualisation, inflation, indexation), la VAN obtenue avec une variation défavorable et une variation favorable. Les hypothèses sont classées de la plus à la moins influente.' },
+      { name: 'Tests de résistance', detail: '8 chocs : chute du recouvrement, hausse du carburant, perte des débouchés, dévaluation du franc congolais, retard de déploiement, dépassement du budget, gel des tarifs, scénario combiné. Pour chacun : VAN, TRI, DSCR minimal, besoin de financement et verdict.' },
+      { name: 'Seuils de rupture', detail: 'Valeur limite de chaque hypothèse clé (recouvrement, forfait, adhésion, charges, investissement) à partir de laquelle la VAN devient nulle, et recouvrement minimal pour rembourser le prêt (DSCR = 1), avec la marge par rapport à la valeur actuelle.' },
+    ],
+    actions: [
+      { label: 'Dossier investisseur PDF', result: 'Même rapport que la page Plan d’investissement.' },
+      { label: 'Plan d’investissement →', result: 'Modifier les hypothèses : toutes les analyses de risque se recalculent.' },
+    ],
+    data: [
+      `Résiste : VAN ≥ 0 et DSCR ≥ ${fmt(DSCR_COVENANT, 1)}`,
+      'Sous tension : dette remboursable (DSCR ≥ 1) mais rentabilité ou marge bancaire entamée',
+      'Rupture : DSCR < 1 au moins une année',
+      'Seuil de rupture : recherche par dichotomie de la valeur qui annule la VAN',
+    ],
+    next: ['Plan d’investissement', 'Rapports'],
+    tip: 'Une hypothèse en haut du tornado ou avec une faible marge de rupture doit être étayée en priorité par des données terrain (enquête de consentement à payer, historique de recouvrement, devis fermes) ou sécurisée par contrat (indexation des forfaits, contrats d’enlèvement des matières).',
   },
   {
     id: 'valorisation', page: 'Valorisation', section: 'OPÉRATIONS', icon: Recycle,
@@ -238,7 +321,7 @@ const pages: PageDoc[] = [
     audience: 'Direction financière.',
     zones: [
       { name: 'Indicateurs', detail: 'Recettes mensuelles, charges mensuelles, excédent estimé (marge 17,1 %).' },
-      { name: 'Tableau détaillé', detail: 'Destination, part des recettes, montant estimé, rythme, statut.' },
+      { name: 'Tableau détaillé', detail: 'Destination, part des recettes, montant estimé, rythme, statut. Collecte (77 000), traitement (25 700) et administration (15 700) forment les charges (118 400) ; l’excédent (24 400) se partage entre la réserve de renouvellement (10 % des recettes, 14 280) et l’excédent disponible (10 120).' },
     ],
     actions: [{ label: 'Modifier la répartition', result: 'Ajoute une destination temporaire au tableau.' }],
     data: ['Filtres : Planifié, Proposé, Estimé.'],
@@ -250,8 +333,8 @@ const pages: PageDoc[] = [
     purpose: 'Centre de rapports : produire des rapports PDF illustrés (couleurs, graphiques, tableaux) et des exports CSV prêts pour un tableur.',
     audience: 'Tous les profils, partenaires externes.',
     zones: [
-      { name: 'Indicateurs', detail: 'Rapports disponibles (7), formats (PDF · CSV), nombre de rapports générés pendant la session.' },
-      { name: 'Catalogue', detail: 'Une carte par rapport : période, sources, description, aperçu du graphique principal et contenu. Rapports : Synthèse exécutive, Performance des points, Couverture territoriale, Modèle économique, Valorisation matière, Répartition des recettes, Étude de rentabilité.' },
+      { name: 'Indicateurs', detail: 'Rapports disponibles (8), formats (PDF · CSV), nombre de rapports générés pendant la session.' },
+      { name: 'Catalogue', detail: 'Une carte par rapport : période, sources, description, aperçu du graphique principal et contenu. Rapports : Synthèse exécutive, Performance des points, Couverture territoriale, Modèle économique, Valorisation matière, Répartition des recettes, Étude de rentabilité, Dossier investisseur.' },
       { name: 'Historique de la session', detail: 'Liste des rapports et exports générés depuis toutes les pages (rapport, format, date, profil, devise). Il est vidé à la fermeture de l’onglet.' },
     ],
     actions: [
@@ -304,6 +387,7 @@ const limits = [
   'Rien n’est enregistré sur un serveur : un rechargement de la page réinitialise les ajouts, les études et les filtres.',
   'Changer de page réinitialise également les entrées ajoutées dans les pages modules.',
   'Le sélecteur de période, la recherche globale et les notifications de la barre supérieure ne sont pas encore actifs.',
+  'La grille tarifaire est enregistrée dans le navigateur (pas sur un serveur) et les droits de modification reposent sur le profil choisi à l’accueil, sans authentification.',
   'Le taux USD/CDF n’est pas mis à jour automatiquement : il faut reporter le cours du jour de la BCC dans Paramètres.',
 ]
 
@@ -313,7 +397,8 @@ const glossary = [
   ['Taux d’adhésion', 'Part des ménages accessibles qui souscrivent un abonnement.'],
   ['Taux de recouvrement', 'Part des forfaits effectivement encaissés.'],
   ['Taux de couverture', 'Recettes divisées par les charges ; au-delà de 100 %, le point est excédentaire.'],
-  ['Seuil de rentabilité', 'Nombre minimal d’abonnés pour couvrir les charges.'],
+  ['Seuil de rentabilité', 'Nombre minimal d’abonnés payants pour couvrir les charges d’exploitation, à forfait et recouvrement donnés.'],
+  ['Tarif d’équilibre', 'Forfait mensuel minimal pour couvrir les charges d’exploitation avec les abonnés prévus (hors amortissement du CAPEX).'],
   ['Bio-makala', 'Combustible alternatif au charbon de bois, fabriqué à partir de déchets organiques.'],
   ['PET', 'Plastique des bouteilles, recyclable localement.'],
 ]
@@ -414,7 +499,7 @@ export default function DocumentationPage({ onNavigate }: { onNavigate: (page: s
               <div>
                 <h3>Actions disponibles</h3>
                 <dl className="doc-dl">{p.actions.map((a) => <div key={a.label}><dt>{a.label}</dt><dd>{a.result}</dd></div>)}</dl>
-                {p.data && <><h3>{p.id === 'simulations' ? 'Règles de calcul' : 'Filtres'}</h3><ul className={p.id === 'simulations' ? 'doc-formulas' : 'doc-list'}>{p.data.map((d) => <li key={d}>{d}</li>)}</ul></>}
+                {p.data && <><h3>{['simulations', 'plan-investissement'].includes(p.id) ? 'Règles de calcul' : p.id === 'risques' ? 'Critères' : 'Filtres'}</h3><ul className={['simulations', 'plan-investissement'].includes(p.id) ? 'doc-formulas' : 'doc-list'}>{p.data.map((d) => <li key={d}>{d}</li>)}</ul></>}
                 {p.id === 'simulations' && <div className="table-scroll"><table className="doc-table doc-table-compact"><thead><tr><th>Scénario</th><th>Adhésion</th><th>Recouvrement</th><th>Valorisation</th><th>OPEX</th></tr></thead><tbody>
                   <tr><td><strong>Pessimiste</strong></td><td>40 %</td><td>60 %</td><td>300</td><td>3 500</td></tr>
                   <tr><td><strong>Réaliste</strong></td><td>60 %</td><td>80 %</td><td>800</td><td>3 000</td></tr>
@@ -422,6 +507,7 @@ export default function DocumentationPage({ onNavigate }: { onNavigate: (page: s
                 </tbody></table></div>}
               </div>
             </div>
+            {p.concepts && <div className="doc-concepts"><h3>Comprendre les indicateurs de viabilité</h3><div className="doc-concept-grid">{p.concepts.map((c) => <article key={c.term} className="doc-concept"><strong>{c.term}</strong><p>{c.meaning}</p><p><b>Comment le lire :</b> {c.reading}</p><p className="doc-concept-example"><b>Exemple (scénario Réaliste par défaut) :</b> {c.example}</p></article>)}</div><p className="doc-muted">Les deux calculs déduisent d’abord la valorisation nette des charges : seules les charges non couvertes par la vente de PET et de bio-makala doivent être financées par les abonnements.</p></div>}
             <div className="doc-page-foot">
               <div className="doc-tip"><Lightbulb size={15} /><span>{p.tip}</span></div>
               <div className="doc-next"><span>Étape suivante</span><div className="doc-chips">{p.next.map((n) => <PageLink key={n} page={n} />)}</div></div>

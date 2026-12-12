@@ -82,8 +82,8 @@ export default function LandingPage() {
             </dl>
           </div>
           <div className="lp-preview" aria-label="Aperçu d’une étude de rentabilité (exemple fictif)">
-            <div className="lp-preview-top"><span className="lp-preview-ref">ÉTUDE · GOM-001</span><span className="live-badge"><span /> EN DIRECT</span></div>
-            <strong className="lp-preview-title">Point de collecte Centre-ville</strong>
+            <div className="lp-preview-top"><span className="lp-preview-ref">ÉTUDE · GOM-012</span><span className="live-badge"><span /> EN DIRECT</span></div>
+            <strong className="lp-preview-title">Point de collecte Gare centrale</strong>
             <span className="lp-preview-sub"><MapPin size={13} /> La Gombe, Kinshasa · Scénario réaliste</span>
             <div className="lp-preview-grid">
               <div><span>Recettes / mois</span><strong>4 400 $</strong></div>

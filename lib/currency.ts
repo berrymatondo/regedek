@@ -60,7 +60,7 @@ function compact(value: number) {
 
 /**
  * Convertit les montants « … USD » d'un libellé dans la devise d'affichage.
- * Ex. « +2 300 USD » → « +5 196 712 CDF », « 1,42 M USD » → « 3,21 Md CDF ».
+ * Ex. « +2 300 USD » → « +5 196 712 CDF », « 1,65 M USD » → « 3,73 Md CDF ».
  * `compactAbove` : seuil (en CDF) à partir duquel le montant est abrégé (cartes d'indicateurs).
  */
 export function convertMoneyText(text: string, currency: string, rate: number, compactAbove = Infinity) {

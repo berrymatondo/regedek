@@ -13,6 +13,9 @@ export type StudyInput = {
   capex: number
 }
 
+/** Point étudié par la simulation : un site « En étude » du réseau (voir Points de collecte). */
+export const studySite = { id: 'GOM-012', commune: 'La Gombe', area: 'Gare centrale', operator: 'ECOCOLLECT SARL', start: 'Mars 2027' }
+
 export const scenarioNames: Scenario[] = ['Pessimiste', 'Réaliste', 'Optimiste']
 
 export const scenarioPresets: Record<Scenario, { adoption: number; recovery: number; valuation: number; opex: number }> = {
@@ -66,3 +69,10 @@ export function convertStudy(result: StudyResult, factor: number): StudyResult {
 export const convertStudyInput = (input: StudyInput, factor: number): StudyInput => ({
   ...input, fee: input.fee * factor, otherRevenue: input.otherRevenue * factor, opex: input.opex * factor, capex: input.capex * factor,
 })
+
+/** Résultats de référence (hypothèses par défaut), repris par les pages Scénarios, Tableau de bord et rapports. */
+export const referenceStudy = computeStudy(defaultStudy)
+
+/** Nombre de points ajoutés dans l'encadré « Potentiel de déploiement » et excédent mensuel correspondant (scénario réaliste). */
+export const deploymentPoints = 10
+export const deploymentGain = deploymentPoints * referenceStudy.balance
